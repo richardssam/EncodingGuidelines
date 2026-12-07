@@ -523,7 +523,8 @@ no need for SVT-AV1's own units, or for `mkvmerge` with VP9.
 #### Which codecs keep the metadata {#hdr-metadata-codecs}
 
 What `-mastering_display` and `-content_light` write for each encoder (tested on FFmpeg 9.0.2 and 9.1 with
-`enctests/test_configs/hdr_metadata_tests.yml`, which checks the values as well as their presence), and what you
+`enctests/test_configs/hdr_metadata_tests.yml`, which checks the values as well as their presence; the results
+for each version are on [HDR Metadata Tests](../tests/hdr-metadata-tests/hdr-metadata-tests.html)), and what you
 had to do before 9.0:
 
 | Encoder | Container | Bitstream | Before FFmpeg 9.0 |

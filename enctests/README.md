@@ -277,6 +277,7 @@ test_example:
 | `encoders`, `decoders`, `filters`, `hwaccels` | Names listed by `ffmpeg -encoders`, `-decoders`, `-filters`, `-hwaccels` |
 | `hardware` | Encoders that must encode a test frame |
 | `platform` | `sys.platform` values, e.g. `darwin`, `linux`, `win32` |
+| `programs` | Other programs the test runs, which must be on the `PATH`, e.g. `[ojph_compress]` |
 
 Git builds print no release number (`ffmpeg version N-124257-g73262c9136`). They are placed after the newest
 release whose libavutil version they include, shown as e.g. `8.1+dev`: newer than any 8.1.x, older than 9.0.

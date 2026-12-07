@@ -313,6 +313,73 @@ test_hdr_meta_mxf_md4000:
   encoding_template: *template_md4000
   comparisontest: *container_md4000
 
+# HTJ2K: ojph_compress encodes the frames and bin/htj2k_encodewrap.csh wraps the codestream with -c:v copy, passing
+# -mastering_display and -content_light to that ffmpeg command. The options set the metadata on the input stream, so
+# it survives the stream copy. The stream is RGB (lossless), so there is no ycbcr comparison, only the container
+# asserts; the J2K codestream has no HDR metadata of its own.
+test_hdr_meta_htj2k_mov_md1000: &htj2k
+  name: test_hdr_meta_htj2k_mov_md1000
+  description: -mastering_display and -content_light (1000 cd/m2) with HTJ2K (ojph_compress) wrapped into MOV with -c:v copy, container only.
+  app: ffmpeg
+  requires:
+    ffmpeg: ">=9.0"
+    programs: [ojph_compress]
+  suffix: .mov
+  sources:
+  - ../sourceimages/hdr_clip_chart.png.yml
+  encoding_template: 'bin/htj2k_encodewrap.csh ojph_compress -mastering_display "G(13250,34500)B(7500,3000)R(34000,16000)WP(15635,16450)L(10000000,1)" -content_light "1000,400" -r 24 -color_range pc -colorspace rgb -color_primaries bt2020 -color_trc smpte2084 -i "{source}" {encoding_args} "{outfile}"'
+  comparisontest:
+  - testtype: assertresults
+    tests:
+    - {assert: stringmatch, value: mastering_display, string: "G(13250,34500)B(7500,3000)R(34000,16000)WP(15635,16450)L(10000000,1)"}
+    - {assert: stringmatch, value: content_light, string: "1000,400"}
+  wedges:
+    htj2k_lossless: &htj2k_lossless
+      --reversible: 'true'
+      -num_decomps: 5
+      -colour_trans: 'true'
+
+test_hdr_meta_htj2k_mov_md4000: &htj2k_md4000
+  << : *htj2k
+  name: test_hdr_meta_htj2k_mov_md4000
+  description: -mastering_display and -content_light (4000 cd/m2) with HTJ2K (ojph_compress) wrapped into MOV with -c:v copy, container only.
+  encoding_template: &htj2k_template_md4000 'bin/htj2k_encodewrap.csh ojph_compress -mastering_display "G(13250,34500)B(7500,3000)R(34000,16000)WP(15635,16450)L(40000000,50)" -content_light "4000,400" -r 24 -color_range pc -colorspace rgb -color_primaries bt2020 -color_trc smpte2084 -i "{source}" {encoding_args} "{outfile}"'
+  comparisontest: &htj2k_container_md4000
+  - testtype: assertresults
+    tests:
+    - {assert: stringmatch, value: mastering_display, string: "G(13250,34500)B(7500,3000)R(34000,16000)WP(15635,16450)L(40000000,50)"}
+    - {assert: stringmatch, value: content_light, string: "4000,400"}
+
+test_hdr_meta_htj2k_mp4_md1000:
+  << : *htj2k
+  name: test_hdr_meta_htj2k_mp4_md1000
+  description: -mastering_display and -content_light (1000 cd/m2) with HTJ2K (ojph_compress) wrapped into MP4 with -c:v copy, container only.
+  suffix: .mp4
+
+test_hdr_meta_htj2k_mp4_md4000:
+  << : *htj2k_md4000
+  name: test_hdr_meta_htj2k_mp4_md4000
+  description: -mastering_display and -content_light (4000 cd/m2) with HTJ2K (ojph_compress) wrapped into MP4 with -c:v copy, container only.
+  suffix: .mp4
+
+test_hdr_meta_htj2k_mxf_md1000: &htj2k_mxf
+  << : *htj2k
+  name: test_hdr_meta_htj2k_mxf_md1000
+  description: -mastering_display and -content_light (1000 cd/m2) with HTJ2K (ojph_compress) wrapped into MXF with -c:v copy. The MXF descriptor has no content light level.
+  suffix: .mxf
+  wedges:
+    htj2k_lossless:
+      << : *htj2k_lossless
+      known_issue:
+        note: "the MXF muxer writes the mastering display but not the content light level (9.0.2)"
+
+test_hdr_meta_htj2k_mxf_md4000:
+  << : *htj2k_mxf
+  name: test_hdr_meta_htj2k_mxf_md4000
+  description: -mastering_display and -content_light (4000 cd/m2) with HTJ2K (ojph_compress) wrapped into MXF with -c:v copy. The MXF descriptor has no content light level.
+  encoding_template: *htj2k_template_md4000
+  comparisontest: *htj2k_container_md4000
+
 # The encoder's own flags, which work on every FFmpeg version, without -mastering_display. They reach the
 # bitstream (SEI, OBU) but FFmpeg does not put them in the container, so a player that reads the mdcv/clli boxes
 # sees nothing. The container asserts are the result we would want; the wedges are known issues.

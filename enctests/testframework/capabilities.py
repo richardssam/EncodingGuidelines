@@ -12,6 +12,7 @@ A test, or a single wedge, can say what it needs with a `requires:` block:
       hwaccels: [videotoolbox]     # `ffmpeg -hwaccels`
       hardware: [hevc_nvenc]       # encoders that must actually work: checked with a one-frame trial encode
       platform: [darwin]           # sys.platform values
+      programs: [ojph_compress]    # other programs the test runs, which must be on the PATH
 
 Without a `requires:` block, a wedge's `-c:v` encoder must still be in the build, and hardware encoders
 (`*_nvenc`, `*_videotoolbox`, ...) must pass the trial encode, so most hardware and codec tests need no
@@ -39,6 +40,7 @@ A list of blocks covers different versions or sources with different notes; the 
 """
 import fnmatch
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -218,6 +220,10 @@ class FFmpegCapabilities:
                 missing.append(f'encoder {encoder}')
             elif not self.encoder_works(encoder):
                 missing.append(f'{encoder} hardware')
+
+        for program in requires.get('programs', []):
+            if shutil.which(program) is None:
+                missing.append(f'program {program}')
 
         platforms = requires.get('platform', [])
         if isinstance(platforms, str):

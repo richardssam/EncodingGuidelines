@@ -1062,8 +1062,8 @@ def assertresults_compare(source_clip, test_ref, testname, comparisontestinfo, s
     enc_meta = get_test_metadata_dict(test_ref)
     result = enc_meta['results']
     resultstatus = True
-    if not result['success']:
-        # If the processing wasnt a success, we fail.
+    if not result.get('success', True):
+        # If an earlier test failed, we fail. With no earlier test (only asserts on the stream metadata), go on.
         return
     for test in tests:
         if "assert" not in test:

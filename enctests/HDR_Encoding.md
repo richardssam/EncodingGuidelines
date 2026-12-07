@@ -538,6 +538,12 @@ had to do before 9.0:
 | `prores_ks`, `prores_videotoolbox` | MOV: yes | not checked (`trace_headers` cannot read it) | No way found |
 | `dnxhd` (DNxHR) | MOV: yes. MXF: mastering display only, **no content light level** | not checked | No way found |
 | `ffv1` | MKV: yes | not checked | not checked |
+| HTJ2K (external encoder, wrapped with `-c:v copy`) | MOV, MP4: yes. MXF: mastering display only, **no content light level** | not checked | No way found |
+
+The options set the metadata on the input stream, so they also work with `-c:v copy`: this is how HTJ2K gets it,
+as [its frames come from an external encoder](../EncodeHTJ2K.html), and it is a way to add the metadata to an
+existing file without re-encoding. The HTJ2K row was tested by hand on FFmpeg 9.0.2 and 9.1 (an `ojph_compress`
+codestream wrapped with `-f image2 -i chart.j2c -c:v copy`); it is not in `hdr_metadata_tests.yml`.
 
 The encoders' own parameters were tested on 8.1, 9.0.2 and 9.1. To check a file, `ffprobe -show_entries
 stream_side_data_list` lists what the container holds.
